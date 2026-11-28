@@ -503,21 +503,51 @@ function toTitleCase(str) {
     return str.toLowerCase().replace(/(?:^|\s|-|\/)\S/g, function(m) { return m.toUpperCase(); });
 }
 
+function normalizeForItemMatch(name) {
+    if (!name) return '';
+    return name
+        .toUpperCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[.\-_/]+/g, ' ')
+        .replace(/\b(REQ|RQ)\b/g, 'REQUEIJAO')
+        .replace(/\b(QJO|QJ)\b/g, 'QUEIJO')
+        .replace(/\bMARG\b/g, 'MARGARINA')
+        .replace(/\bLING\b/g, 'LINGUICA')
+        .replace(/\bVINAG\b/g, 'VINAGRE')
+        .replace(/\bBATAT\b/g, 'BATATA')
+        .replace(/\bPALH\b/g, 'PALHA')
+        .replace(/\bHAMB\b/g, 'HAMBURGUER')
+        .replace(/\bMORT\b/g, 'MORTADELA')
+        .replace(/\bAPRES\b/g, 'APRESUNTADO')
+        .replace(/\b(REFRIG|REFIG|REFR)\b/g, 'REFRIGERANTE')
+        .replace(/\b(DETERG|DET)\b/g, 'DETERGENTE')
+        .replace(/\b(SABON|SBT)\b/g, 'SABONETE')
+        .replace(/\bDESOD\b/g, 'DESODORANTE')
+        .replace(/\bBISC\b/g, 'BISCOITO')
+        .replace(/\bCHOC\b/g, 'CHOCOLATE')
+        .replace(/\bMACARR\b/g, 'MACARRAO')
+        .replace(/\bEXTR\b/g, 'EXTRATO')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
 function getSimplifiedName(name) {
     if (!name) return '';
-    const n = name.toUpperCase().trim();
+    const n = ' ' + normalizeForItemMatch(name) + ' ';
 
     // 1. Padaria & Pães
-    if (n.includes('PAO FRANCES') || n.includes('PÃO FRANCÊS')) return 'Pão Francês';
+    if (n.includes('PAO FRANCES')) return 'Pão Francês';
     if (n.includes('PAO NUTR') || n.includes('PAO PULM') || n.includes('P FORM') || n.includes('PAO ARTES') || n.includes('P HAM PUL') || n.includes('PAO HAMB') || n.includes('PAO PULLM') || n.includes('PAO PULLMAN') || n.includes('PAO TECO') || n.includes('PULLMAN') || n.includes('PAO FOR')) return 'Pão de Forma / Hambúrguer';
 
     // 2. Laticínios & Frios
-    if (n.includes('MUSS') || n.includes('MUSSARELA') || n.includes('QJO MUS')) return 'Queijo Mussarela';
-    if (n.includes('PRESUNTO') || n.includes('PRES SADIA') || n.includes('PRES NOBRE') || n.includes('PRES AURORA') || n.includes('PRES FRIMESA') || n.includes('PRES ')) return 'Presunto';
-    if (n.includes('MORTADELA') || n.includes('MORT ') || n.includes('MORT.') || n.includes('MORTAD')) return 'Mortadela';
-    if (n.includes('QJ T COAL') || n.includes('QJ COALHO') || n.includes('QUEIJO COALHO')) return 'Queijo Coalho';
-    if (n.includes('QJO MINAS')) return 'Queijo Minas';
-    if (n.includes('CREAM CHEESE')) return 'Cream Cheese';
+    if (n.includes('CREAM CHEESE') || n.includes('QUEIJO C CHEESE')) return 'Cream Cheese';
+    if (n.includes('MUSS') || n.includes('QUEIJO MUS')) return 'Queijo Mussarela';
+    if (n.includes('QUEIJO T COAL') || n.includes('QUEIJO COALHO')) return 'Queijo Coalho';
+    if (n.includes('QUEIJO MINAS')) return 'Queijo Minas';
+    if (n.includes('QUEIJO ')) return 'Queijo';
+    if (n.includes('PRESUNTO') || n.includes('PRES SADIA') || n.includes('PRES NOBRE') || n.includes('PRES AURORA') || n.includes('PRES FRIMESA') || n.includes(' PRES ')) return 'Presunto';
+    if (n.includes('MORTADELA') || n.includes('MORTAD')) return 'Mortadela';
     if (n.includes('RQ BATAVO') || n.includes('REQ CATUP') || n.includes('REQ QUALICOCO') || n.includes('REQUEIJAO') || n.includes('REQUEIJÃO') || n.includes('REQ.') || n.includes('REQ ')) return 'Requeijão';
     if (n.includes('CR LEITE') || n.includes('CR.LEITE') || n.includes('CR LEIT') || n.includes('CREME LEITE') || n.includes('CREME DE LEITE') || n.includes('CR LTE')) return 'Creme de Leite';
     if (n.includes('L COND') || n.includes('L.COND') || n.includes('LEIT COND') || n.includes('LEITE COND')) return 'Leite Condensado';
@@ -527,8 +557,10 @@ function getSimplifiedName(name) {
     if (n.includes('BEB.LACTEA') || n.includes('BEB LACTEA') || n.includes('BEB. LACTEA')) return 'Bebida Láctea';
     if (n.includes('IOG ') || n.includes('IOG.') || n.includes('IOGURTE') || n.includes('IOG LIQ') || n.includes('IOG MOLICO') || n.includes('IOG NESTLE') || n.includes('IOG ITAM')) return 'Iogurte';
     if (n.includes('MARG ') || n.includes('MARGARINA') || n.includes('MANTEIGA') || n.includes('QUALY')) return 'Margarina / Manteiga';
-    if (n.includes('OVOS') || n.includes('OVO ')) return 'Ovos';
-    if (n.includes('APRES PERD') || n.includes('APRES FRIM') || n.includes('APRES.') || n.includes('APRES ')) return 'Peito de Peru Fatiado / Apresuntado';
+    if (n.includes('OVOS') || n.includes(' OVO ')) {
+        if (!n.includes(' MAC ') && !n.includes('MACARRAO') && !n.includes('BISC') && !n.includes('PAO')) return 'Ovos';
+    }
+    if (n.includes('APRESUNTADO')) return 'Peito de Peru Fatiado / Apresuntado';
 
     // 3. Açougue & Carnes
     if (n.includes('CAMARAO') || n.includes('CAMARÃO')) return 'Camarão / Frutos do Mar';
@@ -538,7 +570,7 @@ function getSimplifiedName(name) {
     if (n.includes('SALSICHA')) return 'Salsicha';
     if (n.includes('LING ') || n.includes('LING.') || n.includes('LINGUICA') || n.includes('LINGUIÇA') || n.includes('LI CAL D') || n.includes('LI FGO')) return 'Linguiça';
     if (n.includes('COST SEARA') || n.includes('COSTELINHA') || n.includes('COSTELA')) return 'Costela / Costelinha';
-    if (n.includes('CAPA COXAO') || n.includes('CAPA FILE') || n.includes('CORDAO FILE') || n.includes('CORD F MIG') || n.includes('COXAO MOLE') || n.includes('PALETA') || n.includes('FRALDINHA') || n.includes('MUSCULO') || n.includes('MIOL ACEM') || n.includes('PICANHA') || n.includes('CUPIM') || n.includes('CAR BOV') || n.includes('LAGARTO')) return 'Corte de Carne Bovina';
+    if (n.includes('CAPA COXAO') || n.includes('CAPA FILE') || n.includes('CORDAO FILE') || n.includes('CORD F MIG') || n.includes('COXAO MOLE') || n.includes('PALETA') || n.includes('FRALDINHA') || n.includes('MUSCULO') || n.includes('MIOL ACEM') || n.includes('PICANHA') || n.includes('CUPIM') || n.includes('CAR BOV') || n.includes('LAGARTO') || n.includes('AGULHA BOVINA')) return 'Corte de Carne Bovina';
 
     // 4. Hortifruti - Frutas
     if (n.includes('BANANA')) {
@@ -608,6 +640,8 @@ function getSimplifiedName(name) {
     if (n.includes('GERGELIM')) return 'Gergelim';
     if (n.includes('TEMP KITANO') || n.includes('KITANO') || n.includes('CHIMICHU') || n.includes('LEMON PEPP') || n.includes('ACAFRAO') || n.includes('PAPRICA') || n.includes('PÁPRICA')) return 'Tempero';
     if (n.includes('OLEO') || n.includes('ÓLEO')) return 'Óleo de Cozinha';
+    if (n.includes('VINAGRE')) return 'Vinagre';
+    if (n.includes(' ATUM ')) return 'Atum / Sardinha';
     if (n.includes('ADOC') || n.includes('ADOÇ')) return 'Adoçante';
 
     // 7. Doces & Snacks
@@ -682,6 +716,8 @@ const CATEGORY_ALIASES = {
     'queijo coalho': 'Laticínios & Frios',
     'queijo minas': 'Laticínios & Frios',
     'queijo': 'Laticínios & Frios',
+    'vinagre': 'Mercearia Básica',
+    'atum / sardinha': 'Mercearia Básica',
     'presunto': 'Laticínios & Frios',
     'mortadela': 'Laticínios & Frios',
     'leite líquido': 'Laticínios & Frios',
